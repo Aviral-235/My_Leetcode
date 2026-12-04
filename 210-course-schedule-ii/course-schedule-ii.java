@@ -1,38 +1,42 @@
 class Solution {
-    public static List<List<Integer>> adj_list(int[][]arr,int n,int indeg[]){
-        List<List<Integer>> ajc=new ArrayList<>();
-        for(int i=0;i<n;i++){
-            ajc.add(new ArrayList());
-        }
-        for(int i=0;i<arr.length;i++){
-            ajc.get(arr[i][1]).add(arr[i][0]);
-            indeg[arr[i][0]]++;
-        }
-        return ajc;
-    } 
     public int[] findOrder(int numCourses, int[][] prerequisites) {
-        int[]indeg=new int[numCourses];
-        List<List<Integer>> ajc=adj_list(prerequisites,numCourses,indeg);
-        Queue<Integer> q=new LinkedList<>();
+        List<List<Integer>> graph=new ArrayList<>();
         for(int i=0;i<numCourses;i++){
-            if(indeg[i]==0){
-                q.add(i);
+            graph.add(new ArrayList<>());
+        }
+        for(int i=0;i<prerequisites.length;i++){
+            graph.get(prerequisites[i][1]).add(prerequisites[i][0]);
+        }
+        Queue<Integer> q=new LinkedList<>();
+        int indegree[]=new int[numCourses];
+        for(int i=0;i<numCourses;i++){
+            for(int u:graph.get(i)){
+                indegree[u]++;
             }
         }
-        int[]ans=new int[numCourses];
-        int i=0;
-        while(q.isEmpty()==false){
+        int count=0;
+        int ans[]=new int[numCourses];
+        for(int i=0;i<numCourses;i++){
+            if(indegree[i]==0){
+                q.add(i);
+                count++;
+            }
+        }
+        int idx=0;
+        
+        while(!q.isEmpty()){
             int u=q.poll();
-            ans[i]=u;
-            i++;
-            for(int v:ajc.get(u)){
-                indeg[v]--;
-                if(indeg[v]==0){
+            ans[idx]=u;
+            idx++;
+            for(int v:graph.get(u)){
+                indegree[v]--;
+                if(indegree[v]==0){
                     q.add(v);
+                    count++;
                 }
             }
         }
-        if(i!=numCourses){
+        if(count!=numCourses){
             return new int[0];
         }
         return ans;
