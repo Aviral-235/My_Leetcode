@@ -1,38 +1,40 @@
 class Solution {
-    public static List<List<Integer>> adj_list(int arr[][],int n,int indeg[]){
-        List<List<Integer>> adj=new ArrayList<>();
-        for(int i=0;i<n;i++){
-            adj.add(new ArrayList<>());
-        }
-        for(int i=0;i<arr.length;i++){
-            adj.get(arr[i][1]).add(arr[i][0]);
-            indeg[arr[i][0]]++;
-        }
-        return adj;
-    }
     public boolean canFinish(int numCourses, int[][] prerequisites) {
-        int indeg[]=new int[numCourses];
-        List<List<Integer>> adj=adj_list(prerequisites,numCourses,indeg);
-        Queue<Integer> q=new LinkedList<>();
+        List<List<Integer>> graph=new ArrayList<>();
         for(int i=0;i<numCourses;i++){
-            if(indeg[i]==0){
-                q.add(i);
-            }
+            graph.add(new ArrayList<>());
         }
-        int count=0;
-        while(q.isEmpty()==false){
-            int u=q.poll();
-            count++;
-            for(int v:adj.get(u)){
-                indeg[v]--;
-                if(indeg[v]==0){
-                    q.add(v);
+        for(int i=0;i<prerequisites.length;i++){
+            
+               graph.get(prerequisites[i][0]).add(prerequisites[i][1]);
+            
+        }
+        boolean visited[]=new boolean[numCourses];
+        boolean rec[]=new boolean[numCourses];
+        for(int i=0;i<numCourses;i++){
+            if(visited[i]==false){
+                if(hascycle(graph,i,visited,rec)){
+                    return false;
                 }
             }
         }
-        if(count!=numCourses){
-            return false;
-        }
         return true;
+    }
+    boolean hascycle(List<List<Integer>> graph,int u,boolean visited[],boolean rec[]){
+        visited[u]=true;
+        rec[u]=true;
+        for(int v:graph.get(u)){
+            if(!visited[v]){
+                if(hascycle(graph,v,visited,rec)){
+                    return true;
+                }
+            }
+            else if(rec[v]){
+                return true;
+            }
+            
+        }
+        rec[u]=false;
+        return false;
     }
 }
