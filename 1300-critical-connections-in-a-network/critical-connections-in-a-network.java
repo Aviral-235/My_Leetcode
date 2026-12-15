@@ -43,7 +43,7 @@ class Solution {
                 }
             }
             else{
-                low[node]=Math.min(low[node],tin[v]);
+                low[node]=Math.min(low[node],low[v]);
             }
         }
     }
